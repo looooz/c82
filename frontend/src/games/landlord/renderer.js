@@ -77,9 +77,22 @@ export class LandlordRenderer {
       this.ctx.shadowBlur = 15
     }
     
+    const drawRoundRect = (x, y, w, h, r) => {
+      this.ctx.beginPath()
+      this.ctx.moveTo(x + r, y)
+      this.ctx.lineTo(x + w - r, y)
+      this.ctx.quadraticCurveTo(x + w, y, x + w, y + r)
+      this.ctx.lineTo(x + w, y + h - r)
+      this.ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
+      this.ctx.lineTo(x + r, y + h)
+      this.ctx.quadraticCurveTo(x, y + h, x, y + h - r)
+      this.ctx.lineTo(x, y + r)
+      this.ctx.quadraticCurveTo(x, y, x + r, y)
+      this.ctx.closePath()
+    }
+    
     this.ctx.fillStyle = 'rgba(0, 0, 0, 0.25)'
-    this.ctx.beginPath()
-    this.ctx.roundRect(x + 2, y + 3, w, h, 6)
+    drawRoundRect(x + 2, y + 3, w, h, 6)
     this.ctx.fill()
     
     const cardGradient = this.ctx.createLinearGradient(x, drawY, x, drawY + h)
@@ -92,19 +105,18 @@ export class LandlordRenderer {
     }
     
     this.ctx.fillStyle = cardGradient
-    this.ctx.beginPath()
-    this.ctx.roundRect(x, drawY, w, h, 6)
+    drawRoundRect(x, drawY, w, h, 6)
     this.ctx.fill()
     
     this.ctx.strokeStyle = isBack ? '#7b241c' : '#c9b896'
     this.ctx.lineWidth = 1.5
+    drawRoundRect(x, drawY, w, h, 6)
     this.ctx.stroke()
     
     if (isBack) {
       this.ctx.strokeStyle = 'rgba(255, 215, 0, 0.3)'
       this.ctx.lineWidth = 2
-      this.ctx.beginPath()
-      this.ctx.roundRect(x + 6, drawY + 6, w - 12, h - 12, 4)
+      drawRoundRect(x + 6, drawY + 6, w - 12, h - 12, 4)
       this.ctx.stroke()
       
       this.ctx.fillStyle = 'rgba(255, 215, 0, 0.4)'
@@ -113,36 +125,59 @@ export class LandlordRenderer {
       this.ctx.textBaseline = 'middle'
       this.ctx.fillText('♠', x + w / 2, drawY + h / 2)
     } else {
-      const color = CARD_COLORS[card.suit] || '#333'
+      let color = CARD_COLORS[card.suit]
+      if (Array.isArray(color)) {
+        color = card.value === 17 ? color[1] : color[0]
+      }
       const suitSymbol = CARD_NAMES[card.suit] || ''
       
       this.ctx.fillStyle = color
-      this.ctx.font = `bold ${16 * scale}px Arial`
-      this.ctx.textAlign = 'left'
-      this.ctx.textBaseline = 'top'
-      this.ctx.fillText(card.name, x + 6, drawY + 6)
       
-      this.ctx.font = `${14 * scale}px Arial`
-      this.ctx.fillText(suitSymbol, x + 6, drawY + 22)
-      
-      this.ctx.font = `${28 * scale}px Arial`
-      this.ctx.textAlign = 'center'
-      this.ctx.textBaseline = 'middle'
-      this.ctx.fillText(suitSymbol, x + w / 2, drawY + h / 2 + 5)
-      
-      this.ctx.font = `bold ${16 * scale}px Arial`
-      this.ctx.textAlign = 'right'
-      this.ctx.textBaseline = 'bottom'
-      this.ctx.fillText(card.name, x + w - 6, drawY + h - 6)
-      
-      this.ctx.save()
-      this.ctx.translate(x + w - 6, drawY + h - 22)
-      this.ctx.rotate(Math.PI)
-      this.ctx.font = `${14 * scale}px Arial`
-      this.ctx.textAlign = 'right'
-      this.ctx.textBaseline = 'bottom'
-      this.ctx.fillText(suitSymbol, 0, 0)
-      this.ctx.restore()
+      if (card.suit === 'joker') {
+        this.ctx.font = `bold ${14 * scale}px Arial`
+        this.ctx.textAlign = 'center'
+        this.ctx.textBaseline = 'top'
+        this.ctx.fillText(card.name, x + w / 2, drawY + 8)
+        
+        this.ctx.font = `bold ${22 * scale}px Arial`
+        this.ctx.textBaseline = 'middle'
+        this.ctx.fillText(card.name, x + w / 2, drawY + h / 2 + 5)
+        
+        this.ctx.save()
+        this.ctx.translate(x + w / 2, drawY + h - 8)
+        this.ctx.rotate(Math.PI)
+        this.ctx.font = `bold ${14 * scale}px Arial`
+        this.ctx.textBaseline = 'top'
+        this.ctx.fillText(card.name, 0, 0)
+        this.ctx.restore()
+      } else {
+        this.ctx.font = `bold ${16 * scale}px Arial`
+        this.ctx.textAlign = 'left'
+        this.ctx.textBaseline = 'top'
+        this.ctx.fillText(card.name, x + 6, drawY + 6)
+        
+        this.ctx.font = `${14 * scale}px Arial`
+        this.ctx.fillText(suitSymbol, x + 6, drawY + 22)
+        
+        this.ctx.font = `${28 * scale}px Arial`
+        this.ctx.textAlign = 'center'
+        this.ctx.textBaseline = 'middle'
+        this.ctx.fillText(suitSymbol, x + w / 2, drawY + h / 2 + 5)
+        
+        this.ctx.font = `bold ${16 * scale}px Arial`
+        this.ctx.textAlign = 'right'
+        this.ctx.textBaseline = 'bottom'
+        this.ctx.fillText(card.name, x + w - 6, drawY + h - 6)
+        
+        this.ctx.save()
+        this.ctx.translate(x + w - 6, drawY + h - 22)
+        this.ctx.rotate(Math.PI)
+        this.ctx.font = `${14 * scale}px Arial`
+        this.ctx.textAlign = 'right'
+        this.ctx.textBaseline = 'bottom'
+        this.ctx.fillText(suitSymbol, 0, 0)
+        this.ctx.restore()
+      }
     }
     
     this.ctx.restore()

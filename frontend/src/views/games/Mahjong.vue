@@ -389,7 +389,16 @@ const doSkip = () => {
   updateUI()
   
   if (game.currentPlayer !== 0) {
-    runAITurn()
+    setTimeout(() => {
+      game.gameState = GAME_STATE.DRAWING
+      runAITurn()
+    }, 300)
+  } else {
+    setTimeout(() => {
+      game.gameState = GAME_STATE.DRAWING
+      const drawResult = game.drawTile()
+      updateUI()
+    }, 300)
   }
 }
 
@@ -412,7 +421,7 @@ const runAITurn = async () => {
     await new Promise(resolve => setTimeout(resolve, delay))
   }
   
-  if (game.gameState === GAME_STATE.DISCARDING || player.isAI) {
+  if (game.gameState === GAME_STATE.DISCARDING) {
     const result = await game.aiTurn(delay)
     
     if (result) {
@@ -426,11 +435,22 @@ const runAITurn = async () => {
         return
       }
       
-      if (result.nextPlayer !== undefined && game.currentPlayer !== 0) {
-        setTimeout(() => {
-          game.gameState = GAME_STATE.DRAWING
-          runAITurn()
-        }, 300)
+      if (result.nextPlayer !== undefined) {
+        if (game.currentPlayer !== 0) {
+          setTimeout(() => {
+            game.gameState = GAME_STATE.DRAWING
+            runAITurn()
+          }, 300)
+        } else {
+          setTimeout(() => {
+            game.gameState = GAME_STATE.DRAWING
+            const drawResult = game.drawTile()
+            updateUI()
+            if (drawResult.gameOver || drawResult.hu) {
+              return
+            }
+          }, 300)
+        }
       }
     }
   }

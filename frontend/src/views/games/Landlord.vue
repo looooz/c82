@@ -147,6 +147,9 @@ const currentPlayer = ref(0)
 const winner = ref(null)
 const tipText = ref('点击开始游戏按钮开始对局')
 const showBottomCards = ref(false)
+const selectedCount = ref(0)
+const internalGameState = ref('waiting')
+const internalCurrentPlayer = ref(0)
 
 const difficultyText = computed(() => {
   const map = { easy: '简单', medium: '中等', hard: '困难' }
@@ -159,21 +162,27 @@ const difficultyTagType = computed(() => {
 })
 
 const canPlay = computed(() => {
+  const gameStateVal = internalGameState.value
+  const currentPlayerVal = internalCurrentPlayer.value
+  const selectedCountVal = selectedCount.value
+  
   if (!game || !renderer) return false
-  if (gameState.value !== 'playing') return false
-  if (game.currentPlayer !== 0) return false
+  if (gameStateVal !== 'playing') return false
+  if (currentPlayerVal !== 0) return false
+  if (selectedCountVal === 0) return false
   
   const selected = renderer.getSelectedCards(game.players[0].hand)
-  if (selected.length === 0) return false
-  
   const cardType = getCardType(selected)
   return cardType.type !== 'invalid'
 })
 
 const canPass = computed(() => {
+  const gameStateVal = internalGameState.value
+  const currentPlayerVal = internalCurrentPlayer.value
+  
   if (!game) return false
-  if (gameState.value !== 'playing') return false
-  if (game.currentPlayer !== 0) return false
+  if (gameStateVal !== 'playing') return false
+  if (currentPlayerVal !== 0) return false
   if (game.lastPlayer === 0 || game.lastPlayer === -1) return false
   return true
 })
@@ -203,6 +212,17 @@ const initGame = () => {
   game = new LandlordGame(settingsStore.aiDifficulty)
   renderer = new LandlordRenderer(canvas)
   
+  window.landlordDebug = {
+    game,
+    renderer,
+    getCardType,
+    selectedCount,
+    internalGameState,
+    internalCurrentPlayer,
+    updateUI: () => updateUI(),
+    canPlay: () => canPlay.value
+  }
+  
   gameState.value = 'waiting'
   updateUI()
 }
@@ -214,6 +234,10 @@ const startGame = () => {
   
   if (renderer) {
     renderer.clearSelection()
+  }
+  
+  if (window.landlordDebug) {
+    window.landlordDebug.game = game
   }
   
   const result = game.startGame()
@@ -465,23 +489,30 @@ const handleCanvasMouseLeave = () => {
 const updateUI = () => {
   if (!game || !renderer) return
   
+  internalGameState.value = game.gameState
+  internalCurrentPlayer.value = game.currentPlayer
+  selectedCount.value = renderer.selectedCards.size
+  
+  gameState.value = game.gameState
+  currentPlayer.value = game.currentPlayer
+  
   renderer.render(game, { showBottomCards: showBottomCards.value })
   
   updateTipText()
 }
 
 const updateTipText = () => {
-  if (gameState.value === 'waiting') {
+  if (internalGameState.value === 'waiting') {
     tipText.value = '点击开始游戏按钮开始对局'
-  } else if (gameState.value === 'calling') {
-    if (game.currentPlayer === 0) {
+  } else if (internalGameState.value === 'calling') {
+    if (internalCurrentPlayer.value === 0) {
       tipText.value = '轮到你叫地主，请选择'
     } else {
-      tipText.value = `${game.players[game.currentPlayer].name}正在决定是否叫地主...`
+      tipText.value = `${game.players[internalCurrentPlayer.value].name}正在决定是否叫地主...`
     }
-  } else if (gameState.value === 'game_over') {
+  } else if (internalGameState.value === 'game_over') {
     tipText.value = '游戏结束'
-  } else if (game.currentPlayer === 0) {
+  } else if (internalCurrentPlayer.value === 0) {
     const selected = renderer.getSelectedCards(game.players[0].hand)
     if (selected.length > 0) {
       const cardType = getCardType(selected)
@@ -494,7 +525,7 @@ const updateTipText = () => {
       tipText.value = '你的回合：点击选择要出的牌'
     }
   } else {
-    tipText.value = `${game.players[game.currentPlayer].name}思考中...`
+    tipText.value = `${game.players[internalCurrentPlayer.value].name}思考中...`
   }
 }
 

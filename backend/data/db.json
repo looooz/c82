@@ -17,6 +17,15 @@
       "score": 10,
       "duration": 60,
       "created_at": "2026-06-11T09:02:52.652Z"
+    },
+    {
+      "id": 3,
+      "game_type": "werewolf",
+      "player_name": "玩家",
+      "result": "lose",
+      "score": -15,
+      "duration": 0,
+      "created_at": "2026-06-11T10:07:07.759Z"
     }
   ],
   "stats": {
@@ -42,10 +51,10 @@
       "id": "werewolf",
       "game_type": "werewolf",
       "wins": 0,
-      "losses": 0,
+      "losses": 1,
       "win_streak": 0,
       "max_win_streak": 0,
-      "total_score": 0
+      "total_score": -15
     }
   },
   "settings": {
@@ -55,5 +64,5 @@
     "game_speed": 1,
     "player_name": "玩家"
   },
-  "nextGameId": 3
+  "nextGameId": 4
 }
