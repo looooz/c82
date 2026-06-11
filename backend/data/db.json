@@ -1,0 +1,59 @@
+{
+  "games": [
+    {
+      "id": 1,
+      "game_type": "mahjong",
+      "player_name": "玩家",
+      "result": "lose",
+      "score": -10,
+      "duration": 0,
+      "created_at": "2026-06-11T08:07:58.085Z"
+    },
+    {
+      "id": 2,
+      "game_type": "mahjong",
+      "player_name": "玩家",
+      "result": "win",
+      "score": 10,
+      "duration": 60,
+      "created_at": "2026-06-11T09:02:52.652Z"
+    }
+  ],
+  "stats": {
+    "mahjong": {
+      "id": "mahjong",
+      "game_type": "mahjong",
+      "wins": 1,
+      "losses": 1,
+      "win_streak": 1,
+      "max_win_streak": 1,
+      "total_score": 0
+    },
+    "landlord": {
+      "id": "landlord",
+      "game_type": "landlord",
+      "wins": 0,
+      "losses": 0,
+      "win_streak": 0,
+      "max_win_streak": 0,
+      "total_score": 0
+    },
+    "werewolf": {
+      "id": "werewolf",
+      "game_type": "werewolf",
+      "wins": 0,
+      "losses": 0,
+      "win_streak": 0,
+      "max_win_streak": 0,
+      "total_score": 0
+    }
+  },
+  "settings": {
+    "id": 1,
+    "ai_difficulty": "medium",
+    "sound_enabled": 1,
+    "game_speed": 1,
+    "player_name": "玩家"
+  },
+  "nextGameId": 3
+}

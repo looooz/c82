@@ -1,0 +1,14 @@
+{
+  "name": "chess-ai-platform",
+  "version": "1.0.0",
+  "description": "棋牌游戏人机对战平台 - 麻将、斗地主、狼人杀",
+  "private": true,
+  "scripts": {
+    "install:all": "cd backend && npm install && cd ../frontend && npm install",
+    "start": "node start.js",
+    "dev": "node start.js"
+  },
+  "keywords": ["chess", "ai", "mahjong", "landlord", "werewolf"],
+  "author": "",
+  "license": "MIT"
+}
