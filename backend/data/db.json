@@ -50,7 +50,7 @@
   },
   "settings": {
     "id": 1,
-    "ai_difficulty": "medium",
+    "ai_difficulty": "easy",
     "sound_enabled": 1,
     "game_speed": 1,
     "player_name": "玩家"

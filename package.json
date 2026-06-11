@@ -6,9 +6,23 @@
   "scripts": {
     "install:all": "cd backend && npm install && cd ../frontend && npm install",
     "start": "node start.js",
-    "dev": "node start.js"
+    "dev": "node start.js",
+    "test": "jest --verbose --forceExit --detectOpenHandles"
   },
-  "keywords": ["chess", "ai", "mahjong", "landlord", "werewolf"],
+  "keywords": [
+    "chess",
+    "ai",
+    "mahjong",
+    "landlord",
+    "werewolf"
+  ],
   "author": "",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@babel/plugin-transform-modules-commonjs": "^7.29.7",
+    "babel-jest": "^29.7.0",
+    "jest": "^29.7.0",
+    "supertest": "^7.2.2"
+  }
 }
